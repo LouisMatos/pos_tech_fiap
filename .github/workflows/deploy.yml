@@ -128,9 +128,9 @@ jobs:
 
       # Postgres do monólito roda no cluster: a senha é gerada uma vez e mantida
       # (regerar quebraria o banco já inicializado).
-      - name: Ensure namespace and DB secret
+      # Namespace criado pelo bootstrap do cluster (a role só tem Edit dentro dele)
+      - name: Ensure DB secret
         run: |
-          kubectl create namespace monolito --dry-run=client -o yaml | kubectl apply -f -
           if ! kubectl get secret monolito-db-secret -n monolito >/dev/null 2>&1; then
             kubectl create secret generic monolito-db-secret -n monolito \
               --from-literal=username=jlapp \

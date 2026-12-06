@@ -5,8 +5,8 @@ kind: Kustomization
 # microsserviços, então só é alcançável por host (ver ingress.yaml).
 namespace: monolito
 
+# O Namespace em si vem do bootstrap do cluster (pos_tech_fiap_terraform/k8s-bootstrap).
 resources:
-  - namespace.yaml
   - jlapp-deployment.yaml
   - jlapp-service.yaml
   - ingress.yaml

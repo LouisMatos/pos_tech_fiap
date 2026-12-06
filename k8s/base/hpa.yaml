@@ -2,7 +2,6 @@ apiVersion: autoscaling/v1
 kind: HorizontalPodAutoscaler
 metadata:
   name: jlapp-deployment
-  namespace: default
 spec:
   minReplicas: 1
   maxReplicas: 5
@@ -11,7 +10,3 @@ spec:
     kind: Deployment
     name: jlapp-deployment
   targetCPUUtilizationPercentage: 65
-status:
-  currentReplicas: 2
-  desiredReplicas: 0
- 

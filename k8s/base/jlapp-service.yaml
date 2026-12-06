@@ -1,3 +1,4 @@
+# ClusterIP: de fora só pelo API Gateway (/legado/*) -> ALB interno (Ingress por host)
 apiVersion: v1
 kind: Service
 metadata:
@@ -8,4 +9,4 @@ spec:
   ports:
   - port: 8070
     targetPort: 8070
-  type: LoadBalancer
+  type: ClusterIP

@@ -1,21 +1,20 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# Monólito isolado no namespace monolito: mesmas rotas /api/v1/* dos
+# microsserviços, então só é alcançável por host (ver ingress.yaml).
+namespace: monolito
+
 resources:
+  - namespace.yaml
   - jlapp-deployment.yaml
   - jlapp-service.yaml
+  - ingress.yaml
   - hpa.yaml
-  - nginx-config.yaml
-  - nginx-deployment.yaml
-  - nginx-service.yaml
-  - DB/configmap.yaml
-  - DB/postgres-deployment.yaml
-  - DB/postgres-pv.yaml
-  - DB/postgres-pvc.yaml
-  - DB/postgres-service.yaml
-  - Metrics/components.yaml
+  - postgres.yaml
 
+# Tag placeholder: o deploy (CI ou script do dev) troca pelo SHA publicado no ECR.
 images:
   - name: jlapp-monolith
     newName: jlapp-monolith
-    newTag: latest
+    newTag: placeholder

@@ -12,41 +12,65 @@ spec:
       labels:
         app: jlapp
     spec:
+      terminationGracePeriodSeconds: 45
+      # app não chama a API do Kubernetes nem a AWS: sem token montado no pod
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000   # UID do appuser do Dockerfile
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      # rootfs é somente leitura; Tomcat/JVM escrevem em /tmp
+      - name: tmp
+        emptyDir:
+          sizeLimit: 64Mi
       containers:
       - name: jlapp
-        image: jlapp-monolith:latest
-#        imagePullPolicy: Never
+        image: jlapp-monolith
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
         ports:
         - containerPort: 8070
         resources:
           requests:
-            cpu: 600m
-            memory: 756Mi
+            cpu: 300m
+            memory: 512Mi
           limits:
             cpu: 1000m
-            memory: 1536Mi
+            memory: 1Gi
+        startupProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8070
+          periodSeconds: 5
+          failureThreshold: 24
         readinessProbe:
           httpGet:
             path: /actuator/health
             port: 8070
-          initialDelaySeconds: 25
-          successThreshold: 1
-          failureThreshold: 3
           periodSeconds: 10
+          failureThreshold: 3
         livenessProbe:
           httpGet:
             path: /actuator/health
             port: 8070
-          initialDelaySeconds: 35
-          successThreshold: 1
-          failureThreshold: 3
           periodSeconds: 20
+          failureThreshold: 3
         env:
-          - name: JAVA_OPTS
-            value: "-server -Xmx1536M -Xms756M -Xss128m -XX:+UseParallelGC -XX:MaxRAMPercentage=75 -XX:ActiveProcessorCount=2 -XX:+UnlockExperimentalVMOptions"
+          # JAVA_OPTS não era lido (ENTRYPOINT java -jar); JAVA_TOOL_OPTIONS é lido pela JVM
+          - name: JAVA_TOOL_OPTIONS
+            value: "-XX:MaxRAMPercentage=75 -XX:+UseSerialGC"
           - name: SPRING_DATASOURCE_URL
             value: jdbc:postgresql://postgres:5432/db_lanchonete
           - name: SPRING_DATASOURCE_USERNAME
-            value: root
+            valueFrom: { secretKeyRef: { name: monolito-db-secret, key: username } }
           - name: SPRING_DATASOURCE_PASSWORD
-            value: root
+            valueFrom: { secretKeyRef: { name: monolito-db-secret, key: password } }

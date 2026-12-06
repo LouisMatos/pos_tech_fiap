@@ -29,7 +29,7 @@ public class WebhookUseCase implements WebhookInputPort {
 	@Override
 	public void recuperandoEventoWebhook(WebhookDTO webhookDTO) {
 
-		log.info("Evento webhook recebido! Evento: {}", webhookDTO.toString());
+		log.info("Evento webhook recebido! notificação {}", webhookDTO.getIdNotificacao());
 
 		String tipoEvento = webhookDTO.getTipoEvento();
 

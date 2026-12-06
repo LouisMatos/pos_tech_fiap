@@ -1,4 +1,4 @@
-FROM eclipse-temurin:20-jdk AS build
+FROM eclipse-temurin:21-jdk AS build
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ RUN chmod +x mvnw \
     && sed -i 's/\r$//' mvnw \
     && ./mvnw package -DskipTests dependency:resolve
 
-FROM eclipse-temurin:20-jre AS runtime
+FROM eclipse-temurin:21-jre AS runtime
 
 WORKDIR /app
 

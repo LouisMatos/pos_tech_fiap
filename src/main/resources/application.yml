@@ -12,15 +12,15 @@ spring:
     allow-circular-references: true
 
 
-management: 
-  security:
-    enabled: false
+management:
   endpoints:
     web:
-      exposure: 
-        include: '*'
-  health:
-    show-details: always
+      exposure:
+        # antes '*': env, heapdump, beans... expostos sem autenticação
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
 
 
 jlapp:

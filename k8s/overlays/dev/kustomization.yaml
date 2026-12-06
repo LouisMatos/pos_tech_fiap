@@ -1,0 +1,51 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# dev: 2 nodes t4g.small no limite de memória (mesmos ajustes dos microsserviços).
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Deployment
+      name: jlapp-deployment
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: jlapp-deployment
+      spec:
+        replicas: 1
+        strategy:
+          rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
+        template:
+          spec:
+            containers:
+              - name: jlapp
+                resources:
+                  requests:
+                    cpu: 100m
+                    memory: 256Mi
+                  limits:
+                    cpu: 1000m
+                    memory: 640Mi
+                env:
+                  # dev: só C1 (startup mais rápido em node pequeno)
+                  - name: JAVA_TOOL_OPTIONS
+                    value: "-XX:MaxRAMPercentage=75 -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: jlapp-deployment
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 1
+  - target:
+      kind: StatefulSet
+      name: postgres
+    patch: |-
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 1Gi

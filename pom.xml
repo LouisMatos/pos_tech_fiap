@@ -15,7 +15,7 @@
 	<name>jlapp</name>
 	<description>Aplicação para gerenciamento de vendas de lanchonete</description>
 	<properties>
-		<java.version>20</java.version>
+		<java.version>21</java.version>
 	</properties>
 	<dependencies>
 		<dependency>

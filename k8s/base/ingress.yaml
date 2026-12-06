@@ -1,0 +1,29 @@
+# Mesmo ALB interno dos microsserviços (IngressGroup jlapp), separado por host:
+# o API Gateway manda /legado/* com Host monolito.jlapp.internal. group.order 1
+# faz esta regra (com host) ser avaliada antes das regras só por path dos
+# microsserviços (10/20/30), que usam os mesmos paths /api/v1/*.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: jlapp-monolito-ingress
+  annotations:
+    alb.ingress.kubernetes.io/group.order: "1"
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+    alb.ingress.kubernetes.io/healthcheck-path: /actuator/health
+    alb.ingress.kubernetes.io/healthcheck-interval-seconds: "15"
+    alb.ingress.kubernetes.io/success-codes: "200"
+    alb.ingress.kubernetes.io/target-group-attributes: deregistration_delay.timeout_seconds=30
+spec:
+  ingressClassName: alb-jlapp
+  rules:
+    - host: monolito.jlapp.internal
+      http:
+        paths:
+          - path: /api/v1
+            pathType: Prefix
+            backend:
+              service:
+                name: jlapp-service
+                port:
+                  number: 8070
